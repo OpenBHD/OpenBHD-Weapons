@@ -92,6 +92,8 @@ jobs:
         run: |
           flags=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/.github/RELEASE.md?ref=$GITHUB_SHA" > "$RUNNER_TEMP/notes.md"
+          test -s "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" release/OpenBHD-Weapons.zip release/SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes "${flags[@]}" \
-            --notes "Requires a local copy of Team Sabre 1.4.0.20. Extract the ZIP and follow INSTALL.txt."
+            --notes-file "$RUNNER_TEMP/notes.md"
