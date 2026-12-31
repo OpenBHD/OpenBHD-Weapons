@@ -19,7 +19,8 @@ inline vector<byte> stamp(const string &text, int w, int h) {
         {'U', {17, 17, 17, 17, 17, 17, 14}}, {'V', {17, 17, 17, 17, 17, 10, 4}},
         {'X', {17, 17, 10, 4, 10, 17, 17}}, {'Y', {17, 17, 10, 4, 4, 4, 4}},
         {'m', {0, 0, 26, 21, 21, 21, 21}}, {'x', {0, 0, 17, 10, 4, 10, 17}}};
-    vector<byte> out(w * h);
+    require(w > 0 && h > 0 && w <= 2048 && h <= 2048 && text.size() <= 256);
+    vector<byte> out(size_t(w) * size_t(h));
     for (int y = 0; y < 4 * h; ++y) {
         int row = (2 * y + 1) * 9 / (8 * h) - 1;
         if (row < 0 || row >= 7)

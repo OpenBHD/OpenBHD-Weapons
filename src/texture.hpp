@@ -1,5 +1,6 @@
 #pragma once
 #include "lighting.hpp"
+#include <fstream>
 namespace sights {
 using byte = uint8_t;
 struct Pixel {
@@ -40,7 +41,8 @@ inline void opacity(int *a, int hi, int lo) {
     }
 }
 inline vector<Pixel> decode(const string &b, int w, int h) {
-    vector<Pixel> out(w * h);
+    require(w > 0 && h > 0 && w <= 512 && h <= 512 && w % 4 == 0 && h % 4 == 0);
+    vector<Pixel> out(size_t(w) * size_t(h));
     size_t off = 128;
     for (int y = 0; y < h; y += 4)
         for (int x = 0; x < w; x += 4, off += 16) {
@@ -130,7 +132,7 @@ inline string texture(const string &name, const string &b, const lighting::Chart
     auto src = decode(b, w, h), sharp = src;
     int scale = 2048 / std::max(w, h), W = w * scale, H = h * scale;
     Finish finish(name);
-    vector<Finish::Kind> materials(w * h);
+    vector<Finish::Kind> materials(src.size());
     for (int y = 0; y < h; y++)
         for (int x = 0; x < w; x++)
             materials[y * w + x] = finish.at(x, y);
@@ -165,7 +167,7 @@ inline string texture(const string &name, const string &b, const lighting::Chart
             sharp[i] = {channel(p.b + relief + tone), channel(p.g + relief + tone),
                         channel(p.r + relief + tone), p.a};
         }
-    vector<Pixel> img(W * H);
+    vector<Pixel> img(size_t(W) * size_t(H));
     for (int y = 0; y < H; y++) {
         int v = std::clamp((2 * y + 1) * 128 / scale - 128, 0, (h - 1) * 256 - 1);
         for (int x = 0; x < W; x++) {

@@ -4,6 +4,13 @@ set -eu
 exe="${1:-dist}/OpenBHD-Weapons.exe"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all \
+    tests/conversion.cpp -o "$work/conversion"
+(
+    cd "$work"
+    truncate -s 1048576 unused.bin
+    BHD_FINISH_ATLAS=unused.bin ./conversion
+)
 x86_64-w64-mingw32-objdump -p "$exe" > "$work/imports"
 grep -q DYNAMIC_BASE "$work/imports"
 grep -q NX_COMPAT "$work/imports"

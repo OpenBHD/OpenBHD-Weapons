@@ -3,7 +3,7 @@
 Build from the repository root on Linux with MinGW-w64. On Ubuntu 26.04 use the POSIX thread variants.
 
 ```sh
-sudo apt install g++-mingw-w64-i686-posix g++-mingw-w64-x86-64-posix python3-pil zip unzip wine wine64 xvfb xauth
+sudo apt install g++ g++-mingw-w64-i686-posix g++-mingw-w64-x86-64-posix python3-pil zip unzip wine wine64 xvfb xauth
 CXX64=x86_64-w64-mingw32-g++-posix CXX32=i686-w64-mingw32-g++-posix sh build.sh
 WINEPREFIX="$(mktemp -d)/wine" xvfb-run -a sh test.sh
 sh package.sh

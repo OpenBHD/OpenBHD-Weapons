@@ -16,12 +16,9 @@ struct Finish {
         require(data);
         return static_cast<const byte *>(data);
 #else
-        // The Linux capture binary uses the same output of finishes.py
-        // as resource 104 in the Windows launcher and native executable.
+        // Offscreen tests generate the atlas inside their isolated working directory.
         static const auto data = [] {
-            const char *path = std::getenv("BHD_FINISH_ATLAS");
-            require(path && *path);
-            std::ifstream file(path, std::ios::binary);
+            std::ifstream file("finishes.bin", std::ios::binary);
             vector<byte> bytes(4 * 512 * 512);
             file.read(reinterpret_cast<char *>(bytes.data()), bytes.size());
             require(file.good() && file.peek() == std::char_traits<char>::eof());

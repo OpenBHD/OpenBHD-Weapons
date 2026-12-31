@@ -279,8 +279,8 @@ inline string model(const string &b, const string &name = "") {
 using Quat = std::array<float, 4>;
 inline string animation(const string &b, const string &name = "") {
     string out = b;
-    unsigned frames = u(b, 60), bones = u(b, 20);
-    require(u(b, 0) == 1 && u(b, 4) == 80 && frames == u(b, 12) + 1 && frames <= 200 &&
+    const size_t frames = u(b, 60), bones = u(b, 20);
+    require(u(b, 0) == 1 && u(b, 4) == 80 && frames == size_t(u(b, 12)) + 1 && frames <= 200 &&
             bones <= 64);
     size_t translation = u(b, 24) + 100 * bones;
     require(translation + 12 * (frames + 1) * bones == b.size() &&
@@ -338,11 +338,11 @@ inline string animation(const string &b, const string &name = "") {
             for (unsigned i = 1; i + 1 < frames; i++) {
                 float load = i == 1 ? 1.f : .23f;
                 Vec shift = Vec{-kick.setback, kick.roll, -kick.rise} * (load * .001f);
-                auto pos = translation + 12 * i * bones;
+                auto pos = translation + 12 * bones * i;
                 put(out, pos, get<Vec>(b, pos) + shift);
                 // Shift both frame bounds with the root.
                 for (int k : {0, 12}) {
-                    auto at = u(b, 64) + 24 * i + k;
+                    auto at = size_t(u(b, 64)) + 24 * i + k;
                     put(out, at, get<Vec>(b, at) + shift);
                 }
             }
