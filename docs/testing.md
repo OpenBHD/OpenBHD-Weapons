@@ -13,4 +13,4 @@ The converted copy reached the main menu and Weapons Range South at 1024 by 768.
 3. From the source checkout run `python3 -B src/verify.py GAME NEW_DIRECTORY` with paths native to Python.
 4. In the test copy only, the four loose `spbhd_00` members from your local `localres.pff` make the range available under Instant Action. Choose the CAR-15 and compare the sandbags through the sight against the surrounding view. Fire, lower the weapon, reload and aim again.
 
-CI checks the catalog, sight definitions, executable flags, packaging and rejection of invalid inputs without game files. Native Windows play, the interactive Windows folder picker, multiplayer, every aspect ratio and every weapon in the standalone build remain unverified. Reload timing follows the R key.
+CI checks the catalog, sight definitions, executable flags, packaging and rejection of invalid inputs without game files. The folder picker opened and canceled successfully in Wine. Native Windows play, multiplayer, every aspect ratio and every weapon in the standalone build remain unverified. Reload timing follows the R key.

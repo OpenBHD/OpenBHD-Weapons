@@ -13,4 +13,4 @@ The x64 installer embeds an x86 Direct3D 8 library and four material tiles. The 
 
 Keep changes focused. Include the weapon, resolution and reproducible steps for sight changes. For rendering changes include matching views at rest and while aiming. Exclude game files, profiles and raw captures. Use short conventional commit messages.
 
-Maintainers publish reviewed commits from master with a version tag such as `v1.0.0`. A suffix such as `-rc.1` marks a prerelease. CI builds without write permissions. A separate job verifies the tag and ZIP, attests the archive and uploads the release.
+Maintainers publish reviewed commits from master with a version tag such as `0.1.0`. A suffix such as `-rc.1` marks a prerelease. CI builds without write permissions. A separate job verifies the tag and ZIP, attests the archive and uploads the release.

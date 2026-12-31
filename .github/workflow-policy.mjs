@@ -11,7 +11,7 @@ const writes = new Map([
 ]);
 const guards = new Map([
   ['nightly.yml/attest', "github.ref == 'refs/heads/master' && github.event_name != 'pull_request'"],
-  ['build.yml/publish', "github.repository == 'OpenBHD/OpenBHD-Weapons' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"],
+  ['build.yml/publish', "github.repository == 'OpenBHD/OpenBHD-Weapons' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')"],
 ]);
 
 function check(file, content) {
