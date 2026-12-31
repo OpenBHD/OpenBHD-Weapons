@@ -1,0 +1,14 @@
+/dist/
+__pycache__/
+*.exe
+*.dll
+*.o
+*.bin
+*.zip
+*.pff
+*.PFF
+*.3di
+*.dds
+*.bad
+*.sav
+*.sbf

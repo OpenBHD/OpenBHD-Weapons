@@ -1,0 +1,16 @@
+name: Bug report
+description: Report installation problems or weapon behavior.
+body:
+  - type: input
+    id: build
+    attributes:
+      label: Release, operating system and Wine version if applicable
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the mission, weapon, resolution and expected result. Omit game files and profiles.
+    validations:
+      required: true

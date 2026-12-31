@@ -1,0 +1,21 @@
+OpenBHD Weapons
+
+Requires Delta Force Black Hawk Down with Team Sabre 1.4.0.20, Windows x64
+or a Wine prefix that runs both 32-bit and 64-bit applications, and 3 GB free.
+
+1. Run the unmodified game once. Create a player, then exit.
+2. Open OpenBHD-Weapons.exe and select the folder containing dfbhd.exe.
+3. Choose a writable destination outside the original game, such as Documents.
+4. Start dfbhd.exe inside the new OpenBHD Weapons folder.
+
+Hold the right mouse button or mouse button 4 to aim. Release to lower.
+Rebind the game's scope and alternate attack if you need those controls.
+The copied profile reserves right click for the sights.
+
+Use single player. Keep the original game for multiplayer. The new folder
+has its own saves. Back them up before removing it or installing an update.
+Always install updates from the original game into a fresh destination.
+
+This independent fan project includes no retail game files. Do not share
+the locally generated game folder. Report problems at
+https://github.com/OpenBHD/OpenBHD-Weapons/issues

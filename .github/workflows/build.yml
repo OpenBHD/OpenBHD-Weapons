@@ -1,0 +1,94 @@
+name: Build
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: weapons-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+jobs:
+  build:
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install MinGW, Wine and packaging tools
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get install --no-install-recommends -y g++-mingw-w64-i686-posix \
+            g++-mingw-w64-x86-64-posix python3-pil zip unzip xvfb xauth wine wine64
+      - name: Build and test without game files
+        env:
+          CXX64: x86_64-w64-mingw32-g++-posix
+          CXX32: i686-w64-mingw32-g++-posix
+          WINEDEBUG: -all
+        run: |
+          export PATH="/usr/bin:$PATH" WINEPREFIX="$RUNNER_TEMP/wine"
+          sh build.sh
+          xvfb-run -a sh test.sh
+          sh package.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Weapons-${{ github.sha }}
+          path: |
+            dist/OpenBHD-Weapons.zip
+            dist/SHA256SUMS
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  publish:
+    needs: build
+    if: github.repository == 'OpenBHD/OpenBHD-Weapons' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      attestations: write
+      id-token: write
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c
+        with:
+          egress-policy: audit
+          disable-sudo-and-containers: true
+      - name: Require a version tag from master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$GITHUB_SHA...master" --jq '.status')
+          [[ "$status" == identical || "$status" == ahead ]]
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: Weapons-${{ github.sha }}
+          path: release
+      - name: Check archive integrity
+        working-directory: release
+        run: |
+          grep -Ex '[a-f0-9]{64}  OpenBHD-Weapons\.zip' SHA256SUMS
+          test "$(wc -l < SHA256SUMS)" = 1
+          sha256sum -c SHA256SUMS
+          unzip -t OpenBHD-Weapons.zip
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/OpenBHD-Weapons.zip
+      - name: Publish verified files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" release/OpenBHD-Weapons.zip release/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes "${flags[@]}" \
+            --notes "Requires a local copy of Team Sabre 1.4.0.20. Extract the ZIP and follow INSTALL.txt."
