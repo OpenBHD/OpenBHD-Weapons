@@ -23,9 +23,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Install MinGW, Wine and packaging tools
+        timeout-minutes: 6
         run: |
-          sudo apt-get -o Acquire::Retries=3 update
-          sudo apt-get install --no-install-recommends -y g++-mingw-w64-i686-posix \
+          apt=(sudo env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3
+               -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o DPkg::Lock::Timeout=30)
+          "${apt[@]}" update
+          "${apt[@]}" install --no-install-recommends -y g++-mingw-w64-i686-posix \
             g++-mingw-w64-x86-64-posix python3-pil zip unzip xvfb xauth wine wine64
       - name: Build and test without game files
         env:
